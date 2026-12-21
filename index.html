@@ -698,6 +698,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.13', '2026-12-21', "파일 배우기: '파일 이름과 꼬리표' 페이지 빼기"],
   ['6.12', '2026-12-21', "파일 배우기: '어떤 앱으로 열릴까?' 페이지 빼기 · 저장 그림 위 제목 지우기 · 1·2학년 연습장: 바탕화면으로 돌아가기 전에 다 쓴 창(음악·메모장 등)을 먼저 닫게 안내"],
   ['6.11', '2026-12-21', '1·2학년 파일·폴더 연습장: 주황 화살표와 말풍선이 지금 누를 곳(클릭·더블클릭·우클릭·끌기)을 하나씩 가리켜요'],
   ['6.10', '2026-12-21', '마우스 연습 끝 화면: 큰 화살표가 움직이며 [닫기] 단추를 가리키고, 닫기 단추를 크게'],
@@ -2316,7 +2317,7 @@ APPS.video = { name: '영상 보기', icon: 'video', size: [560, 460], open(w, f
 APPS.hw = { name: '하드웨어', icon: 'hw', single: true, size: [880, 620], open(w) { lessonApp(w, [pHwLearn, pIoLearn, pHwPractice]); } };
 APPS.sw = { name: '소프트웨어', icon: 'sw', single: true, size: [880, 620], open(w) { lessonApp(w, lv() > 1 ? [pSwLearn, pOsLearn, pSwSort, pOsPractice] : [pSwLearn, pSwSort]); } };
 /* 3차시는 파일 다루기만: 편집·캡처는 5차시 '편집 연습'으로 옮겼어요 */
-APPS.file = { name: '파일 배우기', icon: 'fileapp', single: true, size: [880, 640], open(w) { lessonApp(w, [pFileLearn, pExtPractice, pNameExt, ...(lv() > 1 ? [pNameRule] : []), pSaveLearn, pCmdLearn, pFilePractice]); } };
+APPS.file = { name: '파일 배우기', icon: 'fileapp', single: true, size: [880, 640], open(w) { lessonApp(w, [pFileLearn, pExtPractice, ...(lv() > 1 ? [pNameRule] : []), pSaveLearn, pCmdLearn, pFilePractice]); } };
 APPS.folder = { name: '폴더 배우기', icon: 'folderapp', single: true, size: [880, 640], open(w) { lessonApp(w, [pFolderLearn, pFolderSort, pPathRead, pFolderOps, pUndoLearn, pFolderPractice]); } };
 
 /* ---- 마우스 연습 ---- */
