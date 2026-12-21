@@ -644,6 +644,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.4', '2026-12-21', '설명 그림 추가: 3차시 파일 이름·확장자, 메모장 저장 순서 · 4차시 음식 바구니(폴더), 새 폴더 만들기 · 6차시 웹사이트·주소·브라우저, 인터넷 그림 저장하기'],
   ['6.3', '2026-12-21', '설명 그림 추가: 1차시 켜고 끄기(전원 켜기·끄는 순서) · 2차시 하드웨어에 입력·처리·출력 설명 페이지(우리 몸의 입력·출력)'],
   ['6.2', '2026-12-20', '저작권 표시 · 만든 사람 표시 보호'],
   ['6.1', '2026-12-20', '연습장 진행 막대가 과제 목록을 가리던 문제 고침 · 만든 사람/버전 표시'],
@@ -1641,6 +1642,7 @@ function pFileLearn(root) {
   root.append(h('div', { class: 'grid', style: 'margin-top:14px' },
     [['txt', '글 파일', '.txt', '일기, 메모처럼 글자로 된 파일'], ['png', '그림 파일', '.png', '사진이나 그림'], ['mp3', '소리 파일', '.mp3', '노래, 녹음한 목소리'], ['mp4', '영상 파일', '.mp4', '움직이는 동영상']]
       .map(([e, n, x, d]) => h('div', { class: 'flip open' }, icon(e, 56), h('div', { class: 'nm' }, n), h('div', { style: 'font-size:22px;font-weight:700;color:var(--acc)' }, x), h('div', { class: 'ds' }, d)))));
+  root.append(h('h3', { class: 'figt' }, '수업 화면으로 다시 봐요'), fig('images/3-file/name-ext.webp', '동물이미지.jpg 는 "동물이미지"라는 이름의 그림(jpg) 파일이에요. 오른쪽은 MP3, PPT, JPG, TXT 같은 여러 가지 파일 종류예요.'));
 }
 function pExtPractice(root) {
   const files = [['일기', 'txt'], ['가족사진', 'png'], ['생일노래', 'mp3'], ['운동회', 'mp4'], ['독서감상문', 'txt'], ['리코더연주', 'mp3'], ['공룡그림', 'png'], ['과학실험', 'mp4']];
@@ -1660,6 +1662,7 @@ function pFolderLearn(root) {
       h('div', { class: 'panel p-ye' }, h('h3', {}, '폴더 안에 폴더!'), h('p', {}, T('큰 서랍 안에 작은 상자를 넣을 수 있어요. 폴더 안에도 폴더를 넣을 수 있어요.', '큰 서랍 안에 작은 상자를 넣듯이, 폴더 안에 또 폴더를 만들 수 있어요. "학교" 폴더 안에 "과학", "국어" 폴더를 만드는 것처럼요.'))),
       lv() > 1 ? h('div', { class: 'path' }, '📍 내 PC › 학교 › 과학') : null,
       lv() > 1 ? h('p', { style: 'text-align:center;color:var(--sub);font-size:16px' }, '파일이 어디 있는지 알려 주는 길 안내를 "위치(경로)"라고 해요. 파일 탐색기 위쪽 주소 칸에서 볼 수 있어요.') : null)));
+  root.append(h('h3', { class: 'figt' }, '음식은 바구니에, 파일은 폴더에!'), fig('images/4-folder/basket.webp', '여기저기 흩어진 음식(파일)들을 장바구니(폴더) 하나에 모아 담으면 정리가 돼요.'));
 }
 function pFolderSort(root) {
   head(root, '실습: 파일 정리 대장 🗂️', T('파일을 같은 그림이 있는 폴더에 넣어요.', '파일을 알맞은 폴더에 넣어요. 확장자를 잘 보세요!', '이번엔 그림 없이 꼬리표만 보고 알맞은 폴더에 넣어요!'));
@@ -1678,6 +1681,7 @@ function pSaveLearn(root) {
   const steps = lv() === 1 ? [['notepad', '저장하기', '만든 것을 폴더 서랍에 쏙 넣어 두는 거예요. 저장하지 않으면 사라질 수 있어요!'], ['folder', '어디에 넣을까?', '넣을 폴더를 골라요.'], ['explorer', '찾아 열기', '폴더를 더블클릭해서 열고, 파일을 더블클릭해요.']]
     : [['notepad', '저장하기', '만든 작품을 컴퓨터 서랍(폴더)에 넣어 두는 일이에요. 저장하지 않고 끄면 작품이 사라질 수 있어요!' + (SC() ? ' (단축키 Ctrl + S)' : '')], ['folder', '① 어디에?', '어느 폴더에 넣을지 골라요. 예: 학교 › 과학'], ['txt', '② 무슨 이름으로?', '나중에 알아보기 쉬운 이름을 붙여요. 예: 실험일기'], ['explorer', '찾아 열기', '저장한 위치의 폴더를 차례대로 더블클릭해 들어가서, 파일을 더블클릭해 열어요.']];
   root.append(stepList(steps));
+  root.append(h('h3', { class: 'figt' }, '메모장에서 저장하는 순서'), fig('images/3-file/save.webp', '메모장에서 ① 파일 메뉴, ② 저장을 누르고, ③ 저장할 폴더(문서)를 확인한 뒤 저장 단추를 눌러요.'));
 }
 function pCmdLearn(root) {
   const steps = [
@@ -1777,6 +1781,7 @@ function pFolderOps(root) {
     ['folderapp', '폴더째 복사하기', '폴더를 복사하면 그 안의 파일도 모두 함께 복사돼요.', 2],
     ['trash', '폴더 지우기', '폴더를 지우면 안에 든 파일도 함께 휴지통으로 가요. 되살리면 함께 돌아와요.', 1],
   ].filter(s => s[3] <= lv());
+  root.append(fig('images/4-folder/new-folder.webp', '바탕화면 빈 곳을 마우스 오른쪽 단추로 클릭하고, 새로 만들기, 새 폴더를 고르면 새 폴더가 생겨요.'));
   root.append(stepList(steps));
 }
 
@@ -2960,6 +2965,8 @@ APPS.browser = { name: '인터넷', icon: 'browser', single: true, size: [960, 6
 } };
 function pWebLearn(root) {
   head(root, '인터넷 창(브라우저) 알아보기', T('인터넷을 볼 때 쓰는 앱을 브라우저라고 해요.', '인터넷 누리집(웹사이트)을 볼 때 쓰는 앱을 브라우저라고 해요. 크롬, 엣지 같은 앱이에요.'));
+  root.append(fig('images/6-web/internet.webp', '웹사이트는 정보가 들어 있는 집, 웹사이트 주소는 집 주소, 브라우저는 그 집에 데려다주는 자동차와 같아요.'),
+    h('div', { class: 'tip', html: T('<b>인터넷</b>은 전 세계 컴퓨터를 하나로 이어 주는 큰 그물이에요.', '<b>인터넷</b>은 전 세계 컴퓨터를 하나로 이어 주는 거대한 통신망이에요. 집마다 주소가 다르듯 웹사이트마다 주소가 따로 있어요.') }));
   root.append(h('div', { class: 'bw', style: 'height:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;pointer-events:none' },
     h('div', { class: 'bwbar' }, ['←', '→', '⟳', '⌂'].map(t => h('span', { class: 'nb' }, t)), h('div', { class: 'bwaddr', style: 'display:flex;align-items:center' }, 'school.kids')),
     h('div', { class: 'bwfav' }, h('span', {}, '즐겨찾기'), h('button', {}, '초록 검색'), h('button', {}, '우리 학교'), h('button', {}, '학급 게시판')),
@@ -2989,6 +2996,8 @@ function pDownLearn(root) {
   root.append(h('div', { class: 'duo' },
     h('div', { class: 'panel p-bl' }, h('div', { class: 'em' }, icon('download', 44)), h('h3', {}, '내려받기 (다운로드)'), h('p', {}, '인터넷에 있는 파일을 내 컴퓨터로 가져와요. 내려받은 파일은 내 PC의 [다운로드] 폴더에 들어가요.'), h('span', { class: 'chipex' }, '인터넷 → 내 컴퓨터')),
     h('div', { class: 'panel p-pu' }, h('div', { class: 'em' }, icon('browser', 44)), h('h3', {}, '올리기 (업로드)'), h('p', {}, '내 컴퓨터의 파일을 인터넷으로 보내요. 학급 게시판에 과제를 낼 때 [파일 첨부]를 써요.'), h('span', { class: 'chipex' }, '내 컴퓨터 → 인터넷'))),
+    h('h3', { class: 'figt' }, '인터넷 그림을 내 폴더에 저장하기'),
+    fig('images/6-web/save-image.webp', '인터넷 이미지 위에서 마우스 오른쪽 단추를 눌러 이미지를 다른 이름으로 저장을 고르고, 저장할 폴더(예: 바탕 화면의 사진 모음)를 골라 저장해요.'),
     h('div', { class: 'tip', html: '<b>조심해요</b> 모르는 누리집에서는 내려받지 않아요. 무엇을 내려받거나 올리기 전에 선생님이나 부모님께 먼저 물어봐요.' }));
 }
 APPS.web = { name: '인터넷 배우기', icon: 'web', single: true, size: [880, 660], open(w) { lessonApp(w, [pWebLearn, pWebQuiz, pDownLearn, pWebPractice]); } };
