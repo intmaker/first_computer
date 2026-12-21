@@ -309,6 +309,7 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .figt{font-size:18px;margin:18px 0 0}
 /* 차례대로 알려 주는 설명 카드(번호 · 글 · 수업 슬라이드 그림) */
 .story{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.storywrap{max-width:980px;margin:0 auto}
 .story .sn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:20px;display:grid;place-items:center}
 .story .st{flex:1;min-width:0}
 .story h3{margin:0 0 6px;font-size:20px}
@@ -675,6 +676,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.7', '2026-12-21', '인터넷 배우기 첫 페이지: 화면을 크게 해도 설명 글과 그림이 멀어지지 않게 가운데로 모음'],
   ['6.6', '2026-12-21', '6차시 인터넷 배우기 첫 페이지: 수업 슬라이드 순서대로 인터넷 → 웹사이트 → 웹사이트 주소 → 브라우저를 그림과 함께 차례로 설명'],
   ['6.5', '2026-12-21', '6차시 인터넷 배우기: 브라우저 각 부분 설명을 [다음] 페이지로 나눔'],
   ['6.4', '2026-12-21', '설명 그림 추가: 3차시 파일 이름·확장자, 메모장 저장 순서 · 4차시 음식 바구니(폴더), 새 폴더 만들기 · 6차시 웹사이트·주소·브라우저, 인터넷 그림 저장하기'],
@@ -3004,7 +3006,7 @@ function pWebLearn(root) {
     h('div', { class: 'sn' }, String(n)),
     h('div', { class: 'st' }, h('h3', { html: title }), h('p', { html: text })),
     h('div', { class: row ? 'si row' : 'si' }, pics));
-  root.append(
+  root.append(h('div', { class: 'storywrap' },
     story(1, '나와 세상을 이어 주는 <mark>인터넷</mark>',
       T('전 세계 컴퓨터를 하나로 이어 주는 큰 그물이에요. 멀리 있는 친구와도 이어져요.', '전 세계 컴퓨터들을 하나로 연결하는 거대한 컴퓨터 통신망이에요.') + '<br><b>생각해 봐요</b> 여러분은 인터넷으로 무엇을 하나요?',
       [pic('images/6-web/net-map.webp', '세계 지도 위에 여러 집이 흩어져 있고, 모두 인터넷으로 이어져 있어요.')]),
@@ -3019,7 +3021,7 @@ function pWebLearn(root) {
       [pic('images/6-web/browsers.webp', '삼성 인터넷, 크롬, 사파리, 엣지 아이콘')]),
     h('h3', { class: 'figt' }, '한눈에 정리!'),
     fig('images/6-web/internet.webp', '웹사이트는 정보가 들어 있는 집, 웹사이트 주소는 집 주소, 브라우저는 그 집에 데려다주는 자동차와 같아요.'),
-    h('div', { class: 'tip', html: '<b>기억해요</b> 브라우저(자동차)를 타고 → 주소를 따라 → 웹사이트(집)에 놀러 가요!' }));
+    h('div', { class: 'tip', html: '<b>기억해요</b> 브라우저(자동차)를 타고 → 주소를 따라 → 웹사이트(집)에 놀러 가요!' })));
 }
 function pWebParts(root) {
   head(root, '브라우저의 각 부분', T('브라우저에 있는 칸과 단추를 알아봐요.', '브라우저 창의 칸과 단추가 하는 일을 알아봐요.'));
