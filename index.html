@@ -70,7 +70,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outli
   <div id="resume"></div>
   <h1>학년을 클릭해서 로그인하세요</h1>
   <div class="users" id="gpick"></div>
-  <div class="foot">1·2학년 쉬운 단계 · 3·4학년 보통 단계 · 5·6학년 도전 단계</div>
+  <div class="foot"></div>
   <div class="lockbtns" id="lockbtns"></div>
   <div class="madeby" id="lockmade"></div>
 </div></div>
@@ -3649,9 +3649,9 @@ function showBoot(keepGrade) {
   if (g0) return pickChapter(g0, true);
   renderResume();
   $('#boot h1').textContent = '학년을 클릭해서 로그인하세요';
-  $('#boot .foot').textContent = '1·2학년 쉬운 단계 · 3·4학년 보통 단계 · 5·6학년 도전 단계';
+  $('#boot .foot').textContent = '';
   const g = $('#gpick'); g.innerHTML = ''; g.className = 'users';
-  [1, 2, 3, 4, 5, 6].forEach(n => { const l = n <= 2 ? 1 : n <= 4 ? 2 : 3; g.append(h('button', { class: 'user', onclick: () => pickChapter(n) }, h('div', { class: 'av' }, n), h('b', {}, `${n}학년`), h('small', {}, ['', '쉬운 단계', '보통 단계', '도전 단계'][l]))); });
+  [1, 2, 3, 4, 5, 6].forEach(n => { g.append(h('button', { class: 'user', onclick: () => pickChapter(n) }, h('div', { class: 'av' }, n), h('b', {}, `${n}학년`))); });
 }
 /* lockGrade: 수업 중에 '차시 바꾸기'로 왔을 때는 학년을 다시 고를 때 선생님 비밀번호가 필요해요 */
 function pickChapter(g, lockGrade) {
