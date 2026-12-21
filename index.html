@@ -355,6 +355,17 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .finish h2{font-size:22px;margin-bottom:6px}
 /* 끝 화면의 [닫기] 단추를 가리키는 큰 화살표 */
 .closehint{position:relative;display:inline-block}
+#coach{position:fixed;inset:0;z-index:3000;pointer-events:none}
+#coach [hidden]{display:none!important}
+#coach .cring{position:fixed;border:4px solid #FF6B00;border-radius:12px;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 18px rgba(255,107,0,.75);animation:cpulse .8s ease-in-out infinite alternate}
+#coach .cring.to{border:4px dashed #0B8A3E;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 16px rgba(11,138,62,.6)}
+#coach .carw{position:fixed;width:56px;height:60px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+#coach .carw>div{animation:cbob .55s ease-in-out infinite alternate}
+#coach .cbub{position:fixed;max-width:340px;background:#FFF8E1;border:3px solid #FF6B00;border-radius:14px;padding:8px 12px;font-size:17px;line-height:1.45;color:#222;box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;gap:8px;align-items:flex-start}
+#coach .cbub>.ic{width:56px;height:56px;flex:none;margin:-4px 6px -4px -8px}
+#coach .cbub b{display:block;font-size:14px;color:#B54708;margin-bottom:2px}
+@keyframes cpulse{from{opacity:1}to{opacity:.55}}
+@keyframes cbob{from{transform:translateY(-12px)}to{transform:translateY(0)}}
 .closehint .arw{position:absolute;left:50%;bottom:calc(100% + 4px);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:arwb .7s ease-in-out infinite alternate;white-space:nowrap}
 .closehint .arw b{font-size:17px;color:#B54708;background:#FFF4E5;border:1px solid #F5C58A;border-radius:6px;padding:2px 8px}
 .btn.big{font-size:20px;padding:12px 30px}
@@ -687,6 +698,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.11', '2026-12-21', '1·2학년 파일·폴더 연습장: 주황 화살표와 말풍선이 지금 누를 곳(클릭·더블클릭·우클릭·끌기)을 하나씩 가리켜요'],
   ['6.10', '2026-12-21', '마우스 연습 끝 화면: 큰 화살표가 움직이며 [닫기] 단추를 가리키고, 닫기 단추를 크게'],
   ['6.9', '2026-12-21', '모든 설명·실습 페이지: 창을 크게 해도 글과 그림이 양 끝으로 벌어지지 않게 가운데 알맞은 폭으로 모음'],
   ['6.8', '2026-12-21', '설명·실습 페이지 글자와 그림을 조금씩 크게(1.12배) · 브라우저 각 부분 그림의 4번 표시 글자색 고침'],
@@ -1844,6 +1856,7 @@ function dockRight(w) {
 const PTASKS = {};
 function registerPractice() {
   for (const k in PTASKS) delete PTASKS[k];
+  CO.kind = null;
   const pick = list => list.filter(t => !t.min || lv() >= t.min).map(t => lv() === 1 && t.s ? { ...t, t: t.s } : t);
   PTASKS.file = { title: '파일 연습장', flag: 'file_done', list: pick(FILE_TASKS()) };
   PTASKS.folder = { title: '폴더 연습장', flag: 'folder_done', list: pick(FOLDER_TASKS()) };
@@ -1860,8 +1873,13 @@ function practiceBoard(root, w, kind) {
   const P = PTASKS[kind], list = P.list, open = new Set();
   head(root, P.title, P.lead || '바탕화면과 내 PC에서 직접 해 보세요. 해내면 저절로 체크돼요. 이 창을 닫아도 체크는 계속돼요.');
   const prog = h('div', { class: 'pprog' }), ul = h('div', { class: 'plist' }), fin = h('div');
+  // 1·2학년: 주황 화살표가 지금 누를 곳을 하나씩 가리켜요.
+  const coachable = lv() === 1 && COACH_KINDS.includes(kind);
+  if (coachable) { CO.kind = kind; CO.app = w.app; }
+  const coBtn = coachable ? h('button', { class: 'btn', onclick: () => { CO.off = !CO.off; CO.kind = kind; CO.app = w.app; coBtn.textContent = CO.off ? '👉 화살표 안내 켜기' : '화살표 안내 끄기'; } }, CO.off ? '👉 화살표 안내 켜기' : '화살표 안내 끄기') : null;
   root.append(h('div', { class: 'row', style: 'margin:0 0 14px' }, h('button', { class: 'btn', onclick: () => dockRight(w) }, '이 창을 오른쪽에 작게 두기'),
-    P.open ? h('button', { class: 'btn pri', onclick: () => { dockRight(w); openApp(P.open); } }, `'${APPS[P.open].name}' 열기`) : null), prog, ul, fin);
+    P.open ? h('button', { class: 'btn pri', onclick: () => { dockRight(w); openApp(P.open); } }, `'${APPS[P.open].name}' 열기`) : null, coBtn),
+    coachable ? h('div', { class: 'tip', style: 'margin:0 0 12px', html: '<b>주황 화살표를 따라 해요!</b> 화살표가 가리키는 곳을 말풍선대로 클릭·더블클릭·우클릭하면 다음 곳을 가리켜요.' }) : null, prog, ul, fin);
   const update = () => {
     if (!root.isConnected) { BOARDS.delete(update); return; }
     const done = PRACTICE[kind] || new Set();
@@ -1884,18 +1902,150 @@ function practiceBoard(root, w, kind) {
 function pFilePractice(root, w) { practiceBoard(root, w, 'file'); }
 function pFolderPractice(root, w) { practiceBoard(root, w, 'folder'); }
 function pWebPractice(root, w) { practiceBoard(root, w, 'web'); }
+
+/* ---- 1·2학년 따라 하기 안내: 지금 눌러야 할 곳을 화살표로 하나씩 가리켜요 ----
+   과제마다 g()가 지금 화면 상태를 보고 '다음에 누를 곳'을 돌려줘요. */
+const COACH_KINDS = ['file', 'folder'];
+const CO = { kind: null, app: null, off: false };
+const coShown = w => w && !w.el.classList.contains('minned');
+const dNode = n => DESK.children.find(c => c.name === n);
+const dIco = x => { if (typeof x === 'string') x = dNode(x); return x ? $('#icons').querySelector(`[data-nid="${x.id}"]`) : null; };
+const wOf = (app, f) => WINS.filter(w => w.app === app && coShown(w) && (!f || f(w))).pop();
+const xIco = (w, n) => w && n ? w.el.querySelector(`.xi[data-nid="${n.id}"]`) : null;
+const btnIn = (root, t) => root ? [...root.querySelectorAll('button')].find(b => !b.disabled && b.textContent.replace(/\s+/g, ' ').trim().includes(t)) : null;
+const menuOpen = () => !$('#ctx').hidden;
+const S = (el, act, msg, to) => ({ el, act, msg, to });
+const coBgMenu = () => !!btnIn($('#ctx'), '새 폴더');
+function coMenu(t) { const b = btnIn($('#ctx'), t); return b ? S(b, 'click', `메뉴에서 [${t}]를 클릭해요`) : coWrongMenu(); }
+const coWrongMenu = () => S(null, '', '다른 곳을 우클릭했어요. 빈 곳을 한 번 클릭해서 메뉴를 닫고, 화살표를 다시 봐요.');
+// 우클릭 메뉴가 바로 그 파일·폴더의 메뉴일 때만 메뉴 칸을 가리켜요.
+function coItem(n, t) {
+  const sel = n && (deskView.sel === n.id || WINS.some(w => w.view && w.view.sel === n.id));
+  return sel && !coBgMenu() ? coMenu(t) : coWrongMenu();
+}
+const coBg = t => coBgMenu() ? coMenu(t) : coWrongMenu();
+// 바탕화면에서 아이콘이 없는 빈 곳(가짜 대상)
+function coEmpty() {
+  const used = DESK.children.filter(n => n.pos);
+  const c = (used.length ? Math.max(...used.map(n => n.pos.c)) : 0) + 1;
+  return { fake: true, ok: hit => !!hit.closest('#desk') && !hit.closest('[data-nid]') && !hit.closest('#madeby'),
+    getBoundingClientRect() { const r = $('#desk').getBoundingClientRect(); const x = r.left + 10 + c * CW, y = r.top + 10 + CH; return { left: x, top: y, right: x + CW, bottom: y + CH, width: CW, height: CH }; } };
+}
+// 폴더 창 안의 빈 곳(오른쪽 아래)
+function coGridEmpty(w) {
+  const g = w.el.querySelector('.xgrid');
+  return { fake: true, ok: hit => !!hit.closest('.xgrid') && !hit.closest('[data-nid]'),
+    getBoundingClientRect() { const r = g.getBoundingClientRect(); const W = Math.min(150, r.width / 2), H = Math.min(90, r.height / 2); return { left: r.right - W - 10, top: r.bottom - H - 10, right: r.right - 10, bottom: r.bottom - 10, width: W, height: H }; } };
+}
+// 가려져 있으면 가린 요소를, 아니면 null을 돌려줘요.
+function coCovered(el) {
+  const r = el.getBoundingClientRect(); if (!r.width) return null;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  if (!hit) return null;
+  return (el.fake ? el.ok(hit) : el === hit || el.contains(hit)) ? null : hit;
+}
+// 내 PC의 기본 폴더(사진·음악 …)를 연 창까지 안내
+function coSys(name) {
+  const at = wOf('explorer', w => w.cwd && w.cwd.name === name);
+  if (at) return { w: at };
+  const any = wOf('explorer');
+  const b = any && [...any.el.querySelectorAll('.xside button')].find(b => b.textContent.trim() === name);
+  if (b) return { s: S(b, 'click', `왼쪽 목록에서 '${name}'을 클릭해요`) };
+  return { s: S(dIco(DESK.children.find(c => c.app === 'explorer')), 'dbl', "바탕화면의 '내 PC'를 더블클릭해요") };
+}
+function coName(name) {
+  const m = $('#modal'), inp = m.querySelector('input.tin');
+  if (name && inp && inp.value.trim() !== name) { const c = btnIn(m.querySelector('.chips'), name); return c ? S(c, 'click', `[${name}] 단추를 눌러 이름을 넣어요`) : S(inp, 'type', `키보드로 '${name}'을 써요`); }
+  return S(btnIn(m.querySelector('.mbtns'), '확인'), 'click', '[확인]을 클릭해요');
+}
+function coachStep() {
+  const P = PTASKS[CO.kind]; if (!P) return null;
+  const done = PRACTICE[CO.kind] || new Set();
+  const k = P.list.findIndex((t, i) => !done.has(i));
+  if (k < 0) return null;
+  const t = P.list[k], n = k + 1;
+  // 연습장 창이 화면을 크게 덮고 있으면 먼저 오른쪽으로 치워요.
+  const bw = CO.app && wOf(CO.app);
+  if (bw && bw.el.classList.contains('needmax')) return { ...S(bw.el.querySelector('.wb.mx'), 'click', '먼저 [최대화] 단추(□)를 클릭해서 창을 크게 해요'), n };
+  const dock = bw && btnIn(bw.el, '오른쪽에 작게');
+  if (dock && bw.el.getBoundingClientRect().width > innerWidth * 0.55) return { ...S(dock, 'click', '먼저 이 단추를 눌러 연습장 창을 오른쪽으로 치워요'), n };
+  const m = $('#modal');
+  let s;
+  if (!m.hidden) s = m.querySelector('input.tin') && t.nm !== undefined ? coName(t.nm) : S(null, '', '열린 알림 창의 단추를 먼저 눌러요.');
+  else s = t.g ? t.g() : null;
+  return s ? { ...s, n } : null;
+}
+const COACT = { click: ['left', '클릭'], dbl: ['dbl', '더블클릭 (빠르게 두 번 딸깍딸깍)'], right: ['right', '우클릭 (오른쪽 단추)'], drag: ['drag', '끌어다 놓기 (누른 채로 옮기기)'], type: [null, '키보드로 쓰기'] };
+function coachDraw() {
+  let box = $('#coach');
+  const s = CO.kind && !CO.off && lv() === 1 && $('#boot').hidden ? coachStep() : null;
+  if (!s) { if (box) box.hidden = true; return; }
+  if (!box) { box = h('div', { id: 'coach' }); document.body.append(box); }
+  box.hidden = false;
+  let msg = s.msg;
+  const hit = s.el && s.act !== 'type' && coCovered(s.el);
+  if (hit) {
+    // 다른 창이 가리고 있으면: 연습장 창이 아니면 그 창의 [닫기]를, 연습장 창이면 옮기라고 알려요.
+    const cw = hit.closest('.win'), cwin = cw && WINS.find(w => w.el === cw);
+    if (cwin && cwin.app !== CO.app) Object.assign(s, { el: cw.querySelector('.wb.x'), act: 'click', to: null }), msg = `'${cwin.title || APPS[cwin.app].name}' 창이 가리고 있어요. 다 봤으면 [닫기](X)를 클릭해요`;
+    else msg += ' — 지금은 다른 창에 가려져 있어요. 가린 창의 제목 줄을 끌어 옆으로 옮겨요.';
+  } else if (s.to && coCovered(s.to)) msg += ' — 놓을 곳이 창에 가려져 있어요. 창 제목 줄을 끌어서 옆으로 옮겨요.';
+  const key = s.n + '|' + s.act + '|' + msg;
+  if (box._k !== key) {
+    box._k = key; box.innerHTML = '';
+    const A = COACT[s.act] || [null, ''];
+    const ring = h('div', { class: 'cring' }), to = h('div', { class: 'cring to' });
+    const arw = h('div', { class: 'carw', html: '<div><svg viewBox="0 0 60 64" width="56" height="60"><path d="M20 2h20v30h16L30 62 4 32h16z" fill="#FF6B00" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>' });
+    const bub = h('div', { class: 'cbub' }, A[0] ? mouseHow(A[0]) : null, h('div', {}, h('b', {}, `${s.n}번 과제` + (A[1] ? ' · ' + A[1] : '')), msg));
+    box.append(ring, to, arw, bub); box._p = { ring, to, arw, bub };
+  }
+  const { ring, to, arw, bub } = box._p;
+  const vis = r => r && r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  const put = (d, r) => { d.hidden = !vis(r); if (!d.hidden) Object.assign(d.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }); };
+  const r = s.el && s.el.getBoundingClientRect();
+  put(ring, r); put(to, s.to && s.to.getBoundingClientRect());
+  const bw = bub.offsetWidth, bh = bub.offsetHeight;
+  if (vis(r) && s.el.closest && s.el.closest('#ctx')) {
+    // 우클릭 메뉴 칸: 위쪽 칸을 가리지 않게 오른쪽에서 왼쪽으로 가리켜요.
+    const cy = r.top + r.height / 2, ax = Math.min(innerWidth - 70, r.right + 10);
+    arw.hidden = false;
+    Object.assign(arw.style, { left: ax + 'px', top: cy - 30 + 'px', transform: 'rotate(90deg)' });
+    let bx = ax + 66; if (bx + bw > innerWidth - 8) bx = Math.max(8, r.left - 16 - bw);
+    bub.style.left = bx + 'px';
+    bub.style.top = Math.max(8, Math.min(innerHeight - 60 - bh, cy - bh / 2)) + 'px';
+  } else if (vis(r)) {
+    const cx = r.left + r.width / 2, below = r.top < 90;
+    const ay = Math.max(4, Math.min(innerHeight - 70, below ? r.bottom + 8 : r.top - 70));
+    arw.hidden = false;
+    Object.assign(arw.style, { left: cx - 28 + 'px', top: ay + 'px', transform: below ? 'rotate(180deg)' : '' });
+    let bx = cx + 36; if (bx + bw > innerWidth - 8) bx = cx - 36 - bw;
+    bub.style.left = Math.max(8, bx) + 'px';
+    bub.style.top = Math.max(8, Math.min(innerHeight - 60 - bh, ay + 30 - bh / 2)) + 'px';
+  } else {
+    arw.hidden = true;
+    bub.style.left = Math.max(8, (innerWidth - bw) / 2) + 'px';
+    bub.style.top = innerHeight - 70 - bh + 'px';
+  }
+}
+setInterval(coachDraw, 200);
 function FILE_TASKS() {
   const docs = () => sysF('문서'), pics = () => sysF('사진');
   return [
-    { t: "'사진' 폴더에서 고양이.png를 더블클릭해 열어 봐요.", s: "'사진' 폴더의 고양이.png를 열어요.", h: '내 PC를 더블클릭 → 사진 폴더 더블클릭 → 고양이.png 더블클릭', ok: () => F.open_image },
-    { t: "'음악' 폴더의 노래 파일을 열고 [재생]을 눌러 들어 봐요.", s: "'음악' 폴더의 노래를 열고 [재생]해요.", h: '내 PC → 음악 폴더 → 노래 파일 더블클릭 → 재생 버튼', ok: () => F.played_music },
+    { t: "'사진' 폴더에서 고양이.png를 더블클릭해 열어 봐요.", s: "'사진' 폴더의 고양이.png를 열어요.", h: '내 PC를 더블클릭 → 사진 폴더 더블클릭 → 고양이.png 더블클릭', ok: () => F.open_image,
+      g: () => { const r = coSys('사진'); if (r.s) return r.s; return S(xIco(r.w, r.w.cwd.children.find(c => c.name === '고양이.png')), 'dbl', '고양이.png를 더블클릭해요'); } },
+    { t: "'음악' 폴더의 노래 파일을 열고 [재생]을 눌러 들어 봐요.", s: "'음악' 폴더의 노래를 열고 [재생]해요.", h: '내 PC → 음악 폴더 → 노래 파일 더블클릭 → 재생 버튼', ok: () => F.played_music,
+      g: () => { const m = wOf('music'); if (m) return S(btnIn(m.el, '재생'), 'click', '[▶ 재생]을 클릭해요'); const r = coSys('음악'); if (r.s) return r.s; const n = r.w.cwd.children.find(c => extOf(c) === 'mp3'); return S(xIco(r.w, n), 'dbl', `${n ? n.name : '노래 파일'}을 더블클릭해요`); } },
     { min: 2, t: "'동영상' 폴더의 영상 파일을 열고 [재생]해 봐요.", h: '내 PC → 동영상 폴더 → 영상 파일 더블클릭 → 재생 버튼', ok: () => F.played_video },
-    { t: '바탕화면의 숙제.txt를 열어 글을 한 줄 더 쓰고 [저장]해요.', s: '숙제.txt를 열어 아무 글자나 한 줄 쓰고 [저장]해요.', h: '숙제.txt 더블클릭 → 글 끝을 클릭하고 Enter → 한 줄 쓰기 → 위쪽 [저장]' + (SC() ? ' 또는 Ctrl+S' : ''), ok: () => F.saved_existing },
-    { t: "숙제.txt의 이름을 '수학숙제'로 바꿔요.", h: '숙제.txt를 우클릭 → [이름 바꾸기] → 수학숙제 쓰고 Enter' + (lv() < 3 ? ' (이름 칸 아래 [수학숙제] 단추를 눌러도 돼요)' : '') + (SC() ? ' (F2 키도 돼요)' : ''), ok: () => !!findFile('수학숙제.txt') },
+    { t: '바탕화면의 숙제.txt를 열어 글을 한 줄 더 쓰고 [저장]해요.', s: '숙제.txt를 열어 아무 글자나 한 줄 쓰고 [저장]해요.', h: '숙제.txt 더블클릭 → 글 끝을 클릭하고 Enter → 한 줄 쓰기 → 위쪽 [저장]' + (SC() ? ' 또는 Ctrl+S' : ''), ok: () => F.saved_existing,
+      g: () => { const w = wOf('notepad', w => w.file && w.file.name.includes('숙제')); if (w) return w.dirty ? S(btnIn(w.el.querySelector('.npmenu'), '저장'), 'click', '위쪽 [저장]을 클릭해요') : S(w.el.querySelector('textarea'), 'type', '글 끝을 클릭하고 키보드로 아무 글자나 써요'); return S(dIco(DESK.children.find(c => c.name.includes('숙제'))), 'dbl', '바탕화면의 숙제 파일을 더블클릭해요'); } },
+    { t: "숙제.txt의 이름을 '수학숙제'로 바꿔요.", h: '숙제.txt를 우클릭 → [이름 바꾸기] → 수학숙제 쓰고 Enter' + (lv() < 3 ? ' (이름 칸 아래 [수학숙제] 단추를 눌러도 돼요)' : '') + (SC() ? ' (F2 키도 돼요)' : ''), ok: () => !!findFile('수학숙제.txt'), nm: '수학숙제',
+      g: () => { const n = dNode('숙제.txt'); if (menuOpen()) return coItem(n, '이름 바꾸기'); return n ? S(dIco(n), 'right', '숙제.txt를 우클릭해요') : S(null, '', "숙제.txt를 '수학숙제'로 바꿔요."); } },
     { min: 2, t: "'문서' 폴더의 일기.txt를 복사해서 바탕화면에 붙여넣어요.", h: '일기.txt를 우클릭 → [복사] → 바탕화면 빈 곳을 우클릭 → [붙여넣기]', ok: () => DESK.children.some(c => c.type === 'file' && c.name.startsWith('일기')) && has(docs(), '일기.txt') },
     { min: 3, t: "'사진' 폴더의 공룡.png를 '문서' 폴더로 옮겨요.", h: "사진 폴더를 열고 공룡.png를 왼쪽 목록의 '문서' 위로 드래그해서 놓아요. [잘라내기] → 문서 폴더에서 [붙여넣기]도 돼요.", ok: () => has(docs(), '공룡.png') && !has(pics(), '공룡.png') },
-    { t: "'사진' 폴더의 바다.png를 휴지통에 버려요.", h: '바다.png를 우클릭 → [삭제]. 왼쪽 목록의 휴지통 위로 드래그해서 놓아도 돼요.', ok: () => F['trashed:바다.png'] },
-    { t: '휴지통을 열어 바다.png를 되살려요.', h: '바탕화면의 휴지통을 더블클릭 → 바다.png 옆 [되살리기]', ok: () => F['restored:바다.png'] },
+    { t: "'사진' 폴더의 바다.png를 휴지통에 버려요.", h: '바다.png를 우클릭 → [삭제]. 왼쪽 목록의 휴지통 위로 드래그해서 놓아도 돼요.', ok: () => F['trashed:바다.png'],
+      g: () => { const n = (sysF('사진') || { children: [] }).children.find(c => c.name === '바다.png'); if (menuOpen()) return coItem(n, '삭제'); const r = coSys('사진'); if (r.s) return r.s; return S(xIco(r.w, n), 'right', '바다.png를 우클릭해요'); } },
+    { t: '휴지통을 열어 바다.png를 되살려요.', h: '바탕화면의 휴지통을 더블클릭 → 바다.png 옆 [되살리기]', ok: () => F['restored:바다.png'],
+      g: () => { const w = wOf('trash'); if (w) return S([...w.el.querySelectorAll('.btn.grn')].find(b => b.parentElement.textContent.includes('바다.png')), 'click', '바다.png 옆의 [되살리기]를 클릭해요'); return S(dIco(DESK.children.find(c => c.app === 'trash')), 'dbl', '바탕화면의 휴지통을 더블클릭해요'); } },
     { min: 2, t: "메모장으로 새 글을 써서 '문서' 폴더에 저장해요.", h: "메모장을 열고 글쓰기 → [저장] → 저장할 곳에서 '문서'를 골라요.", ok: () => !!docs() && walk(docs()).some(([c]) => c.mine) },
   ];
 }
@@ -1903,18 +2053,43 @@ function FOLDER_TASKS() {
   const docs = () => sysF('문서');
   const art = () => findFolder('내 그림');
   return [
-    { t: "바탕화면 빈 곳을 우클릭해서 새 폴더를 만들고 이름을 '내 작품'으로 지어요.", s: "빈 곳을 우클릭 → [새 폴더] → 이름은 '내 작품'.", h: "아이콘이 없는 곳에서 우클릭 → [새 폴더] → 이름 칸에 '내 작품'" + (lv() < 3 ? "(아래 [내 작품] 단추를 눌러도 돼요)" : '') + ' → Enter', ok: () => !!findFolder('내 작품') },
-    { t: "'내 작품' 폴더의 이름을 '내 그림'으로 바꿔요.", h: '폴더를 우클릭 → [이름 바꾸기] → 내 그림 → Enter', ok: () => !!art() && F.renamed_folder },
-    { t: "'내 그림' 폴더를 열고, 그 안에 '색칠' 폴더를 만들어요.", h: "'내 그림'을 더블클릭 → 창 안의 빈 곳을 우클릭 → [새 폴더] → 색칠", ok: () => !!art() && !!findFolder('색칠', art()) },
-    { t: "'사진' 폴더의 그림 파일 하나를 '내 그림' 폴더에 넣어요.", h: "사진 폴더 창을 열고 제목 줄을 드래그해서 옆으로 옮겨요. 그림 파일을 드래그해서 바탕화면의 '내 그림' 폴더 아이콘 위에 놓아요.", ok: () => !!art() && walk(art()).some(([c]) => c.type === 'file' && extOf(c) === 'png') },
+    { t: "바탕화면 빈 곳을 우클릭해서 새 폴더를 만들고 이름을 '내 작품'으로 지어요.", s: "빈 곳을 우클릭 → [새 폴더] → 이름은 '내 작품'.", h: "아이콘이 없는 곳에서 우클릭 → [새 폴더] → 이름 칸에 '내 작품'" + (lv() < 3 ? "(아래 [내 작품] 단추를 눌러도 돼요)" : '') + ' → Enter', ok: () => !!findFolder('내 작품'), nm: '내 작품',
+      g: () => menuOpen() ? coBg('새 폴더') : S(coEmpty(), 'right', '아이콘이 없는 빈 곳을 우클릭해요') },
+    { t: "'내 작품' 폴더의 이름을 '내 그림'으로 바꿔요.", h: '폴더를 우클릭 → [이름 바꾸기] → 내 그림 → Enter', ok: () => !!art() && F.renamed_folder, nm: '내 그림',
+      g: () => { const n = dNode('내 작품') || dNode('내 그림'); if (!n) return S(null, '', "바탕화면에 '내 작품' 폴더가 없어요. 1번 과제처럼 다시 만들어요."); if (menuOpen()) return coItem(n, '이름 바꾸기'); return S(dIco(n), 'right', `'${n.name}' 폴더를 우클릭해요`); } },
+    { t: "'내 그림' 폴더를 열고, 그 안에 '색칠' 폴더를 만들어요.", h: "'내 그림'을 더블클릭 → 창 안의 빈 곳을 우클릭 → [새 폴더] → 색칠", ok: () => !!art() && !!findFolder('색칠', art()), nm: '색칠',
+      g: () => { if (menuOpen()) return coBg('새 폴더'); const w = wOf('explorer', w => w.cwd === art()); if (w) return S(coGridEmpty(w), 'right', '창 안의 빈 곳을 우클릭해요'); return S(dIco('내 그림'), 'dbl', "바탕화면의 '내 그림' 폴더를 더블클릭해요"); } },
+    { t: "'사진' 폴더의 그림 파일 하나를 '내 그림' 폴더에 넣어요.", h: "사진 폴더 창을 열고 제목 줄을 드래그해서 옆으로 옮겨요. 그림 파일을 드래그해서 바탕화면의 '내 그림' 폴더 아이콘 위에 놓아요.", ok: () => !!art() && walk(art()).some(([c]) => c.type === 'file' && extOf(c) === 'png'),
+      g: () => {
+        const r = coSys('사진'); if (r.s) return r.s;
+        const n = r.w.cwd.children.find(c => extOf(c) === 'png'), to = dIco('내 그림');
+        if (!n) return S(null, '', "'사진' 폴더에 그림 파일이 없어요.");
+        if (to && coCovered(to)) return S(r.w.el.querySelector('.wbar'), 'drag', "창 위쪽 제목 줄을 끌어서 옆으로 옮겨요. 바탕화면의 '내 그림' 폴더가 보이게!");
+        return S(xIco(r.w, n), 'drag', `${n.name}을 누른 채로 끌어서, 초록 점선의 '내 그림' 폴더 위에 놓아요`, to);
+      } },
     { min: 2, t: "내 PC 창의 왼쪽 목록을 눌러 '음악' 폴더로 바로 가 봐요.", h: '내 PC를 열면 왼쪽에 폴더 목록이 있어요. 그중 음악을 클릭!', ok: () => F.side_nav },
     { min: 2, t: '폴더 안에서 [위로] 버튼을 눌러 한 단계 바깥 폴더로 가 봐요.', h: '내 PC 창 왼쪽 위의 위쪽 화살표 버튼이에요.', ok: () => F.went_up },
     { min: 3, t: "주소 칸의 '내 PC'를 클릭해서 맨 위로 한 번에 가 봐요.", h: '창 위쪽 주소 칸(내 PC › 바탕화면 › …)에서 맨 앞의 내 PC를 클릭', ok: () => F.addr_nav },
     { min: 2, t: "'내 그림' 폴더를 통째로 복사해서 '문서' 폴더에 붙여넣어요.", h: "'내 그림'을 우클릭 → [복사] → 문서 폴더를 열고 빈 곳을 우클릭 → [붙여넣기]", ok: () => has(docs(), '내 그림', 'folder') },
-    { t: '새 폴더를 만든 뒤 [되돌리기]로 없던 일로 만들어요.', h: '빈 곳을 우클릭 → [새 폴더] → 이름 짓기 → 다시 빈 곳을 우클릭 → [되돌리기]', ok: () => F.undo_newfolder },
-    { t: '파일이나 폴더를 삭제한 뒤 바로 [되돌리기]로 제자리에 돌려놓아요.', h: '우클릭 → [삭제] → 빈 곳을 우클릭 → [되돌리기]. 내 PC 창에서는 위쪽 [되돌리기] 단추!', ok: () => F.undo_delete },
+    { t: '새 폴더를 만든 뒤 [되돌리기]로 없던 일로 만들어요.', h: '빈 곳을 우클릭 → [새 폴더] → 이름 짓기 → 다시 빈 곳을 우클릭 → [되돌리기]', ok: () => F.undo_newfolder, nm: '',
+      g: () => { const last = UNDO[UNDO.length - 1]; if (last && last.label === '새 폴더 만들기') return menuOpen() ? coBg('되돌리기') : S(coEmpty(), 'right', '새 폴더가 생겼어요! 이제 빈 곳을 다시 우클릭해요'); return menuOpen() ? coBg('새 폴더') : S(coEmpty(), 'right', '빈 곳을 우클릭해요'); } },
+    { t: '파일이나 폴더를 삭제한 뒤 바로 [되돌리기]로 제자리에 돌려놓아요.', h: '우클릭 → [삭제] → 빈 곳을 우클릭 → [되돌리기]. 내 PC 창에서는 위쪽 [되돌리기] 단추!', ok: () => F.undo_delete,
+      g: () => {
+        const last = UNDO[UNDO.length - 1];
+        if (last && / 삭제$/.test(last.label)) return menuOpen() ? coBg('되돌리기') : S(coEmpty(), 'right', '휴지통으로 갔어요! 이제 빈 곳을 우클릭해요');
+        const v = DESK.children.find(c => !c.sys && c.type === 'folder') || DESK.children.find(c => !c.sys);
+        if (!v) return S(null, '', '바탕화면에 지울 파일이나 폴더가 없어요. 새 폴더를 하나 만들어요.');
+        return menuOpen() ? coItem(v, '삭제') : S(dIco(v), 'right', `'${v.name}'을 우클릭해요`);
+      } },
     { min: 2, t: '파일을 다른 폴더로 옮긴 뒤 [되돌리기]로 원래 자리로 돌려놓아요.', h: '파일을 폴더 위로 드래그해 놓은 뒤, 빈 곳을 우클릭 → [되돌리기]', ok: () => F.undo_move },
-    { t: '빈 폴더 하나를 휴지통으로 버려요.', h: "안이 비어 있는 폴더(예: 색칠)를 우클릭 → [삭제]. 새 폴더를 하나 만들어서 버려도 돼요.", ok: () => TRASH.some(t => t.node.type === 'folder' && !t.node.children.length) },
+    { t: '빈 폴더 하나를 휴지통으로 버려요.', h: "안이 비어 있는 폴더(예: 색칠)를 우클릭 → [삭제]. 새 폴더를 하나 만들어서 버려도 돼요.", ok: () => TRASH.some(t => t.node.type === 'folder' && !t.node.children.length), nm: '',
+      g: () => {
+        const empty = DESK.children.find(c => c.type === 'folder' && !c.sys && !c.children.length);
+        if (empty) return menuOpen() ? coItem(empty, '삭제') : S(dIco(empty), 'right', `빈 폴더 '${empty.name}'을 우클릭해요`);
+        const a = art(), sc = a && a.children.find(c => c.type === 'folder' && !c.children.length);
+        if (sc) { if (menuOpen()) return coItem(sc, '삭제'); const w = wOf('explorer', w => w.cwd === a); return w ? S(xIco(w, sc), 'right', `'${sc.name}' 폴더를 우클릭해요`) : S(dIco(a), 'dbl', "바탕화면의 '내 그림' 폴더를 더블클릭해요"); }
+        return menuOpen() ? coBg('새 폴더') : S(coEmpty(), 'right', '빈 곳을 우클릭해서 새 폴더부터 만들어요');
+      } },
     { min: 3, t: "내 PC 창의 [검색] 칸에 '공룡'을 써서 공룡.png를 찾고, 더블클릭해 열어요.", h: "내 PC를 열고 오른쪽 위 검색 칸을 클릭 → 공룡 쓰기 → 나온 파일을 더블클릭. 지금 폴더와 그 안의 폴더를 모두 찾아 줘요.", ok: () => F.search_open },
     { min: 3, t: "내 PC 창에서 [정렬]을 눌러 파일을 이름 순서로 바꿔 봐요.", h: "내 PC에서 폴더 하나를 열고 위쪽 [정렬] 단추를 클릭해요. 누를 때마다 가나다순 ↔ 거꾸로 순서가 바뀌어요.", ok: () => F.sorted },
     { min: 3, t: '파일이 든 폴더를 통째로 버렸다가 휴지통에서 되살려요.', h: '폴더를 삭제한 뒤 휴지통에서 [되살리기]. 안의 파일도 함께 돌아와요.', ok: () => F.restored_folder },
