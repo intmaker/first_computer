@@ -140,6 +140,8 @@ body.wantresize .win:not(.max) .wgrip{width:34px;height:34px;border-radius:8px 0
 #note .bonus{margin-top:12px;padding:10px 12px;border-radius:4px;background:rgba(255,255,255,.6);border:1px solid #E6D46A}
 #note .bonus h4{margin:0;font-size:15px;color:#7A5A00}
 #note .bonus ol{margin-top:4px;max-height:none}
+#note .nextch{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:6px;background:#0067C0;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+#note .nextch:hover{background:#005AA8}
 #note .alldone{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:4px;background:#1A7F37;color:#fff;font-size:17px;font-weight:700;line-height:1.4}
 #note.mini .nb{display:none}
 @media(max-width:760px){#note.mini{top:auto;bottom:calc(var(--tb) + 8px);width:auto}}
@@ -530,6 +532,10 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .chdone .cht{font-size:26px;font-weight:700;margin-bottom:6px}
 .chdone .chhand{display:inline-block;background:#FFF3BF;border:1px solid #F0D264;color:#5A4E00;font-size:19px;font-weight:700;padding:8px 18px;border-radius:8px;margin-bottom:14px}
 .chdone ul{text-align:left;margin:0;padding-left:22px;font-size:15px;color:var(--sub);line-height:1.7}
+.mbox:has(.chdone) .mbtns{justify-content:center;gap:14px;padding:18px 22px 22px}
+.mbtns .btn.chb{min-width:190px;padding:16px 22px;font-size:20px;font-weight:700;border-radius:10px}
+.mbtns .btn.chb:not(.pri){background:#FFF3BF;border:2px solid #F0C419;color:#5A4E00}
+.mbtns .btn.chb:not(.pri)::before{content:'\2605';color:#F0A800;font-size:24px;margin-right:8px;vertical-align:-2px}
 .xbar .nb:hover{background:#EFEFEF}
 .xbar .nb svg{width:16px;height:16px}
 .addr{flex:1;display:flex;gap:2px;align-items:center;overflow-x:auto;height:36px;padding:0 6px;background:#fff;border:1px solid #D6D6D6;border-radius:4px;white-space:nowrap;font-size:14px}
@@ -707,6 +713,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.17', '2026-12-21', "차시를 끝내면 '손을 들어 선생님께 알려요' 대신 큰 단추 두 개(★ 도전 미션 (선택) / ▶ 다음 차시로 가기)만 보여요 · 노란 메모에도 넘어가기 단추"],
   ['6.16', '2026-12-21', "1·2학년 폴더 연습장: '내 그림' 폴더를 열면 창을 닫으라고 잘못 안내하던 것 고침"],
   ['6.15', '2026-12-21', "1차시: 도움말 창을 최대화한 뒤 번호 1~9를 하나씩 눌러 읽는 미션 추가(읽은 번호에 초록 ✓) · 도움말 열기부터 크기 바꾸기·최대화·번호 읽기·최소화/다시 꺼내기·닫기까지 주황 화살표로 따라 하기"],
   ['6.14', '2026-12-21', '1차시 새 미션: 창 오른쪽 아래 모서리를 끌어서 창 크기 바꾸기 (모서리 손잡이를 크게, 미션 중에는 깜박여요)'],
@@ -1480,11 +1487,14 @@ function chapterDone() {
     h('div', { class: 'chdone' },
       h('div', { class: 'chk', html: '<svg viewBox="0 0 52 52" width="76" height="76"><circle cx="26" cy="26" r="24" fill="#1A7F37"/><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
       h('div', { class: 'cht' }, `${ch.t} 끝!`),
-      h('div', { class: 'chhand' }, '손을 들어 선생님께 알려요'),
-      h('ul', {}, ms.map(m => h('li', {}, noEmo(m.t).replace(/\s*\(연습장 과제.*\)$/, '')))),
-      bs.length ? h('p', { style: 'margin:14px 0 0;font-size:16px' }, `기다리는 동안 노란 메모의 도전 미션 ${bs.length}개를 해 봐요!`) : null)
-  ], [...(next ? [{ t: `${next.n}차시로 넘어가기`, f: () => { setTimeout(() => startChapter(next.n), 0); } }] : []),
-    { t: bs.length ? '도전 미션 하기' : '확인', cls: 'pri', f: () => { $('#note').classList.remove('mini'); renderNote(); } }]);
+      next ? null : h('div', { class: 'chhand' }, '모든 차시를 끝냈어요!'))
+  ], [...(bs.length ? [{ t: '도전 미션 (선택)', cls: 'chb', f: () => { $('#note').classList.remove('mini'); renderNote(); } }] : []),
+    next ? { t: `${next.n}차시로 가기 ▶`, cls: 'pri chb', f: () => goNext() } : { t: '확인', cls: 'pri chb', f: () => {} }]);
+}
+// 다음 차시로 넘어가기 (차시를 다 끝낸 뒤에만 보여요)
+function goNext() {
+  const next = CHAPTERS().find(c => c.n === chapter + 1);
+  if (next) setTimeout(() => startChapter(next.n), 0);
 }
 function renderNote() {
   const n = $('#note'); n.innerHTML = '';
@@ -1500,9 +1510,11 @@ function renderNote() {
     body.append(h('div', { class: 'now' }, `${ms.indexOf(cur) + 1}. ${noEmo(cur.t)}`), hint,
       h('div', { class: 'nbtns' }, h('button', { onclick: () => { hint.hidden = !hint.hidden; } }, '힌트 보기'), listBtn));
   } else {
-    body.append(h('div', { class: 'alldone' }, h('span', { style: 'font-size:26px' }, '✓'), h('span', {}, `${chapter}차시 미션 완료! 손을 들어 선생님께 알려요.`)));
-    if (bs.length) body.append(h('div', { class: 'bonus' }, h('h4', {}, bcur ? `도전 미션 ${bd}/${bs.length}` : `도전 미션 ${bs.length}개 모두 완료!`),
+    const nx = CHAPTERS().find(c => c.n === chapter + 1);
+    body.append(h('div', { class: 'alldone' }, h('span', { style: 'font-size:26px' }, '✓'), h('span', {}, `${chapter}차시 미션 완료!` + (nx ? '' : ' 모든 차시를 끝냈어요.'))));
+    if (bs.length) body.append(h('div', { class: 'bonus' }, h('h4', {}, (bcur ? `도전 미션 ${bd}/${bs.length}` : `도전 미션 ${bs.length}개 모두 완료!`) + ' (선택)'),
       h('ol', {}, bs.map((b, k) => h('li', { class: BDONE.has(b.id) ? 'd' : '' }, h('i', {}, BDONE.has(b.id) ? '✓' : ''), `${k + 1}. ${b.t}`)))));
+    if (nx) body.append(h('button', { class: 'nextch', onclick: goNext }, `${nx.n}차시로 넘어가기 ▶`));
     body.append(h('div', { class: 'nbtns' }, listBtn));
   }
   if (noteOpenList) body.append(h('ol', {}, ms.map((m, k) => h('li', { class: DONE.has(m.id) ? 'd' : '' }, h('i', {}, DONE.has(m.id) ? '✓' : ''), `${k + 1}. ${noEmo(m.t)}`))));
@@ -1511,7 +1523,7 @@ function renderNote() {
   if (tb) {
     tb.innerHTML = '';
     if (cur) tb.append(h('b', {}, `미션 ${d}/${ms.length}`), h('span', {}, noEmo(cur.t)));
-    else tb.append(h('b', {}, `✓ ${chapter}차시 완료`), h('span', {}, bs.length ? (bcur ? `도전 미션 ${bd}/${bs.length}` : '도전 미션까지 완료!') : '선생님께 알려요'));
+    else tb.append(h('b', {}, `✓ ${chapter}차시 완료`), h('span', {}, bs.length ? (bcur ? `도전 미션(선택) ${bd}/${bs.length}` : '도전 미션까지 완료!') : (chapter < NCH ? '다음 차시로 넘어가요' : '모든 차시 끝!')));
   }
 }
 
