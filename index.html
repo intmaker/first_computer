@@ -277,6 +277,25 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .witem{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #E1E6EC;border-radius:6px;cursor:pointer;background:#fff}
 .witem:hover{background:#F6F9FC}
 .witem.on{border-color:#F7B500;background:#FFF8DC}
+/* 브라우저의 각 부분(6차시) 그림 */
+.bw.bmap{height:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;user-select:none}
+.bmap .bwbar{border-radius:8px 8px 0 0;padding:10px 10px 8px;gap:8px}
+.bp{position:relative;cursor:pointer;border-radius:6px}
+.bp.on{outline:3px solid #F7B500;outline-offset:2px;z-index:6}
+.bp>.wtag{left:-8px;top:-10px}
+.bgrp{display:flex;gap:2px}
+.baddr{display:flex;align-items:center}
+.bmap .bwfav{align-items:center}
+.bmap .bwfav>.wtag{left:auto;right:8px;top:4px}
+.bfb{padding:4px 10px!important;border-radius:4px;background:#fff;border:1px solid #E1E1E1;color:var(--ink)!important}
+.bpage{padding:16px 22px 20px;border-radius:0 0 8px 8px}
+.blogo{font-size:20px;font-weight:800;color:#1E8E3E;margin-bottom:8px}
+.bsearch{display:flex;gap:6px;max-width:420px}
+.bsin{flex:1;height:34px;border:1px solid #C9C9C9;border-radius:17px;padding:0 14px;display:flex;align-items:center;font-size:15px;background:#fff}
+.bsbtn{height:34px;padding:0 16px;border-radius:17px;background:#1E8E3E;color:#fff;display:flex;align-items:center;font-size:15px;font-weight:700}
+.bres{margin-top:16px}
+.blink{display:inline-block;color:#0B57D0;text-decoration:underline;font-size:16px;font-weight:700}
+.bres p{margin:4px 0 0;font-size:14px;color:var(--sub)}
 .witem .wn{flex:none;width:24px;height:24px;border-radius:12px;background:#E8590C;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:2px}
 .witem b{font-size:16px}
 .witem p{margin:2px 0 0;font-size:14px;color:var(--sub);line-height:1.45}
@@ -288,6 +307,18 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 /* 설명 그림: images/ 폴더의 그림. 그림 파일이 없으면 자리째 숨겨요 */
 .fig{display:block;width:100%;max-width:820px;height:auto;margin:12px auto;border-radius:10px}
 .figt{font-size:18px;margin:18px 0 0}
+/* 차례대로 알려 주는 설명 카드(번호 · 글 · 수업 슬라이드 그림) */
+.story{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.story .sn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:20px;display:grid;place-items:center}
+.story .st{flex:1;min-width:0}
+.story h3{margin:0 0 6px;font-size:20px}
+.story mark{background:#FFF176;padding:0 3px;border-radius:3px}
+.story p{margin:0;font-size:16px;line-height:1.65}
+.story .si{flex:none;width:300px;display:flex;flex-direction:column;gap:8px}
+.story .si img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.story .si.row{width:380px;flex-direction:row;align-items:center}
+.story .si.row img:first-child{width:120px;flex:none}
+.story .si.row img+img{flex:1;min-width:0}
 .tip b{color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -644,6 +675,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.6', '2026-12-21', '6차시 인터넷 배우기 첫 페이지: 수업 슬라이드 순서대로 인터넷 → 웹사이트 → 웹사이트 주소 → 브라우저를 그림과 함께 차례로 설명'],
   ['6.5', '2026-12-21', '6차시 인터넷 배우기: 브라우저 각 부분 설명을 [다음] 페이지로 나눔'],
   ['6.4', '2026-12-21', '설명 그림 추가: 3차시 파일 이름·확장자, 메모장 저장 순서 · 4차시 음식 바구니(폴더), 새 폴더 만들기 · 6차시 웹사이트·주소·브라우저, 인터넷 그림 저장하기'],
   ['6.3', '2026-12-21', '설명 그림 추가: 1차시 켜고 끄기(전원 켜기·끄는 순서) · 2차시 하드웨어에 입력·처리·출력 설명 페이지(우리 몸의 입력·출력)'],
@@ -2965,24 +2997,59 @@ APPS.browser = { name: '인터넷', icon: 'browser', single: true, size: [960, 6
   go(url || HOME);
 } };
 function pWebLearn(root) {
-  head(root, '인터넷 창(브라우저) 알아보기', T('인터넷을 볼 때 쓰는 앱을 브라우저라고 해요.', '인터넷 누리집(웹사이트)을 볼 때 쓰는 앱을 브라우저라고 해요. 크롬, 엣지 같은 앱이에요.'));
-  root.append(fig('images/6-web/internet.webp', '웹사이트는 정보가 들어 있는 집, 웹사이트 주소는 집 주소, 브라우저는 그 집에 데려다주는 자동차와 같아요.'));
+  head(root, '인터넷 · 웹사이트 · 브라우저 🌏', T('인터넷 속 웹사이트에 브라우저를 타고 놀러 가요!', '인터넷, 웹사이트, 웹사이트 주소, 브라우저가 무엇인지 차례대로 알아봐요.'));
+  /* 수업 슬라이드(3-4차시) 순서 그대로: 인터넷 → 웹사이트(집) → 주소(집 주소) → 브라우저(자동차) */
+  const pic = (src, alt) => { const img = h('img', { src, alt, draggable: 'false' }); img.onerror = () => img.remove(); return img; };
+  const story = (n, title, text, pics, row) => h('div', { class: 'story' },
+    h('div', { class: 'sn' }, String(n)),
+    h('div', { class: 'st' }, h('h3', { html: title }), h('p', { html: text })),
+    h('div', { class: row ? 'si row' : 'si' }, pics));
+  root.append(
+    story(1, '나와 세상을 이어 주는 <mark>인터넷</mark>',
+      T('전 세계 컴퓨터를 하나로 이어 주는 큰 그물이에요. 멀리 있는 친구와도 이어져요.', '전 세계 컴퓨터들을 하나로 연결하는 거대한 컴퓨터 통신망이에요.') + '<br><b>생각해 봐요</b> 여러분은 인터넷으로 무엇을 하나요?',
+      [pic('images/6-web/net-map.webp', '세계 지도 위에 여러 집이 흩어져 있고, 모두 인터넷으로 이어져 있어요.')]),
+    story(2, '정보가 들어 있는 곳, <mark>웹사이트</mark>',
+      T('인터넷 안에는 웹사이트가 아주 많아요. 웹사이트는 집 같은 곳이에요. 그 안에 재미있는 것이 가득해요.', '인터넷 안에 있는 여러 웹사이트들이에요. 집이나 건물 같은 곳이에요. 그곳에 다양한 정보와 재미있는 것들이 있어요.') + '<br>예) 우리 학교 홈페이지도 웹사이트예요.',
+      [pic('images/6-web/houses.webp', '여러 가지 모양의 집 그림'), pic('images/6-web/school-site.webp', '학교 홈페이지 화면')]),
+    story(3, '<mark>웹사이트 주소</mark>',
+      T('집마다 주소가 있지요? 웹사이트도 주소가 하나씩 있어요.', '집집마다 주소가 다르듯이 웹사이트에도 각각의 주소가 있어요.') + '<br>주소는 브라우저 맨 위 <b>주소 칸</b>에 보여요. (빨간 네모)',
+      [pic('images/6-web/address-house.webp', '집 그림 아래에 서오릉로 200번길 이라는 주소가 쓰여 있어요.'), pic('images/6-web/address-bar.webp', '브라우저 위쪽 주소 칸에 빨간 네모가 쳐져 있어요.')], true),
+    story(4, '웹사이트 탐험을 도와주는 <mark>브라우저</mark>',
+      T('브라우저는 우리가 가고 싶은 웹사이트로 데려다주는 자동차예요.', '브라우저는 우리가 원할 때 원하는 웹사이트로 데려다주는 자동차 같은 역할을 해요.') + '<br>우리가 쓸 브라우저는 <b>크롬</b>이에요. 엣지, 사파리, 삼성 인터넷도 브라우저예요.',
+      [pic('images/6-web/browsers.webp', '삼성 인터넷, 크롬, 사파리, 엣지 아이콘')]),
+    h('h3', { class: 'figt' }, '한눈에 정리!'),
+    fig('images/6-web/internet.webp', '웹사이트는 정보가 들어 있는 집, 웹사이트 주소는 집 주소, 브라우저는 그 집에 데려다주는 자동차와 같아요.'),
+    h('div', { class: 'tip', html: '<b>기억해요</b> 브라우저(자동차)를 타고 → 주소를 따라 → 웹사이트(집)에 놀러 가요!' }));
 }
 function pWebParts(root) {
   head(root, '브라우저의 각 부분', T('브라우저에 있는 칸과 단추를 알아봐요.', '브라우저 창의 칸과 단추가 하는 일을 알아봐요.'));
   root.append(h('div', { class: 'tip', html: T('<b>인터넷</b>은 전 세계 컴퓨터를 하나로 이어 주는 큰 그물이에요.', '<b>인터넷</b>은 전 세계 컴퓨터를 하나로 이어 주는 거대한 통신망이에요. 집마다 주소가 다르듯 웹사이트마다 주소가 따로 있어요.') }));
-  root.append(h('div', { class: 'bw', style: 'height:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;pointer-events:none' },
-    h('div', { class: 'bwbar' }, ['←', '→', '⟳', '⌂'].map(t => h('span', { class: 'nb' }, t)), h('div', { class: 'bwaddr', style: 'display:flex;align-items:center' }, 'school.kids')),
-    h('div', { class: 'bwfav' }, h('span', {}, '즐겨찾기'), h('button', {}, '초록 검색'), h('button', {}, '우리 학교'), h('button', {}, '학급 게시판')),
-    h('div', { style: 'padding:14px 18px;font-size:15px;color:var(--sub)' }, '여기에 누리집이 보여요')));
-  root.append(stepList([
-    [1, '주소 칸', '누리집 주소를 쓰고 Enter를 눌러요. 예: school.kids (주소는 영어로 써요)'],
-    [2, '뒤로 ← · 앞으로 →', '방금 보던 페이지로 돌아가요.'],
-    [3, '새로 고침 ⟳ · 홈 ⌂', '페이지를 다시 불러오거나, 처음 페이지로 가요.'],
-    [4, '즐겨찾기', '자주 가는 곳을 단추로 모아 둔 줄이에요. 클릭 한 번이면 가요.'],
-    [5, '검색', '궁금한 낱말을 검색 칸에 쓰고 [검색]! 결과 중에서 골라 클릭해요.'],
-    [6, '링크', '마우스 포인터가 손가락 모양으로 바뀌는 글을 클릭하면 다른 페이지로 가요.'],
-  ]));
+  /* 도움말의 '윈도우 화면 알아보기'처럼: 그림의 번호나 아래 설명을 클릭하면 그 부분에 노란 테두리가 생겨요 */
+  const PARTS = [
+    ['addr', '주소 칸', '누리집 주소를 쓰고 Enter를 눌러요. 예: school.kids (주소는 영어로 써요)'],
+    ['nav', '뒤로 ← · 앞으로 →', '방금 보던 페이지로 돌아가요.'],
+    ['ref', '새로 고침 ⟳ · 홈 ⌂', '페이지를 다시 불러오거나, 처음 페이지로 가요.'],
+    ['fav', '즐겨찾기', '자주 가는 곳을 단추로 모아 둔 줄이에요. 클릭 한 번이면 가요.'],
+    ['search', '검색', '궁금한 낱말을 검색 칸에 쓰고 [검색]! 결과 중에서 골라 클릭해요.'],
+    ['link', '링크', '마우스 포인터가 손가락 모양으로 바뀌는 글을 클릭하면 다른 페이지로 가요.'],
+  ];
+  const box = h('div');
+  const show = k => box.querySelectorAll('[data-part]').forEach(e => e.classList.toggle('on', e.dataset.part === k));
+  const num = k => PARTS.findIndex(p => p[0] === k) + 1;
+  const part = (k, cls, kids) => h('div', { class: 'bp ' + cls, 'data-part': k, onclick: ev => { ev.stopPropagation(); show(k); } }, kids, h('span', { class: 'wtag' }, String(num(k))));
+  const nb = t => h('span', { class: 'nb' }, t);
+  const map = h('div', { class: 'bw bmap' },
+    h('div', { class: 'bwbar' }, part('nav', 'bgrp', [nb('←'), nb('→')]), part('ref', 'bgrp', [nb('⟳'), nb('⌂')]), part('addr', 'bwaddr baddr', ['school.kids'])),
+    part('fav', 'bwfav', [h('span', {}, '즐겨찾기'), ['초록 검색', '우리 학교', '학급 게시판'].map(t => h('span', { class: 'bfb' }, t))]),
+    h('div', { class: 'bpage' },
+      h('div', { class: 'blogo' }, '초록 검색'),
+      part('search', 'bsearch', [h('span', { class: 'bsin' }, '태양계'), h('span', { class: 'bsbtn' }, '검색')]),
+      h('div', { class: 'bres' }, part('link', 'blink', ['어린이 백과 - 태양계']), h('p', {}, '태양과 그 둘레를 도는 여덟 행성 이야기…'))));
+  box.append(
+    h('p', { class: 'lead' }, T('번호를 클릭해 봐요!', '그림의 번호나 아래 설명을 클릭하면 어디인지 보여 줘요.')),
+    map,
+    h('div', { class: 'wlist' }, PARTS.map(([k, t, p], i) => h('div', { class: 'witem', 'data-part': k, onclick: () => { show(k); map.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, h('span', { class: 'wn' }, String(i + 1)), h('div', {}, h('b', {}, t), h('p', {}, p))))));
+  root.append(box);
 }
 function pWebQuiz(root) {
   head(root, '실습: 브라우저 부분 맞히기', '설명에 맞는 부분을 골라요.');
