@@ -191,6 +191,8 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 #ctx hr{border:0;border-top:1px solid #E1E1E1;margin:4px 0}
 /* 대화상자 */
 #modal{position:fixed;inset:0;z-index:105;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:16px}
+.marrow{position:fixed;width:96px;height:56px;pointer-events:none;transform-origin:50% 50%;animation:marrow .8s ease-in-out infinite alternate;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+@keyframes marrow{from{transform:rotate(var(--a)) translateX(-16px)}to{transform:rotate(var(--a)) translateX(0)}}
 .mbox{width:min(520px,100%);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:8px;border:1px solid rgba(0,0,0,.18);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
 .mmain{padding:22px 24px 18px;overflow:auto}
 .mtitle{font-size:20px;font-weight:700;margin-bottom:12px}
@@ -217,8 +219,8 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .tset select{font-size:16px;padding:6px 10px;border:1px solid #C7C7C7;border-radius:4px;background:#fff}
 .tset .tin{font-size:14px}
 /* 알림 */
-.toast{position:fixed;right:14px;bottom:calc(var(--tb) + 14px);z-index:110;width:min(360px,calc(100vw - 28px));display:flex;gap:12px;padding:14px 16px;border-radius:8px;background:rgba(249,249,249,.98);border:1px solid rgba(0,0,0,.12);box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateX(30px);opacity:0;pointer-events:none;transition:.25s}
-.toast.show{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--tb) + 14px);z-index:110;width:min(360px,calc(100vw - 28px));display:flex;gap:12px;padding:14px 16px;border-radius:8px;background:rgba(249,249,249,.98);border:1px solid rgba(0,0,0,.12);box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .toast .ti{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
 .toast.good .ti{background:var(--gr)}.toast.bad .ti{background:#C75000}.toast.info .ti{background:var(--acc)}
 .toast .tx{flex:1}
@@ -294,6 +296,7 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .flip{min-height:160px;border-radius:8px;border:1px solid var(--line);background:#FAFAFA;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .15s}
 .flip:hover{background:#F0F6FC;border-color:#BBD8F2}
 .flip .em{font-size:50px;line-height:1.15}.flip .nm{font-size:19px;font-weight:700;margin-top:4px}
+.flip .pic{width:96px;height:96px;object-fit:contain;margin:0 auto}
 .flip .ds{font-size:15px;color:var(--sub);display:none;margin-top:4px}.flip .q{font-size:13px;color:#8A8A8A;margin-top:4px}
 .flip.open{background:#fff;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.flip.open .ds{display:block}.flip.open .q{display:none}
 .duo{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
@@ -1205,7 +1208,8 @@ const ICONS = {
   help: '<circle cx="24" cy="24" r="19" fill="#0067C0"/><path d="M18.5 19a5.5 5.5 0 1 1 8 4.9c-1.6.8-2.5 1.9-2.5 3.6v1" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34.5" r="2.2" fill="#fff"/>',
   power: '<circle cx="24" cy="24" r="20" fill="#2E3A48"/><path d="M24 11v13" stroke="#6FD36F" stroke-width="4" stroke-linecap="round"/><path d="M16 16.5a11 11 0 1 0 16 0" fill="none" stroke="#6FD36F" stroke-width="4" stroke-linecap="round"/>',
   browser: GLOBE,
-  web: GLOBE + BADGE,
+  /* 인터넷 배우기: '인터넷' 앱(지구본)과 헷갈리지 않게 펼친 책 위에 작은 지구본을 그려요 */
+  web: '<circle cx="24" cy="13" r="10" fill="#2E8BD9" stroke="#1B5FA8" stroke-width="1.2"/><path d="M14 13h20M24 3c-4 3-4 17 0 20M24 3c4 3 4 17 0 20" fill="none" stroke="#fff" stroke-width="1.4" opacity=".85"/><path d="M3 22c7-2 14-1 21 3v19c-7-4-14-5-21-3z" fill="#fff" stroke="#C77E0A" stroke-width="1.6" stroke-linejoin="round"/><path d="M45 22c-7-2-14-1-21 3v19c7-4 14-5 21-3z" fill="#fff" stroke="#C77E0A" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 28c4-1 9-.5 13 1.5M7 33c4-1 9-.5 13 1.5M41 28c-4-1-9-.5-13 1.5M41 33c-4-1-9-.5-13 1.5" stroke="#E8A21A" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
   safe: '<path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#2E8B57"/><path d="M24 9l11 4v9c0 7.5-4.8 13.6-11 16.6z" fill="#46A86E"/><path d="M17 24l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
   image: null, music: null, video: null,
   start: '<rect x="6" y="6" width="16" height="16" rx="3" fill="#0067C0"/><rect x="26" y="6" width="16" height="16" rx="3" fill="#2E8B57"/><rect x="6" y="26" width="16" height="16" rx="3" fill="#E8A21A"/><rect x="26" y="26" width="16" height="16" rx="3" fill="#D64541"/>',
@@ -1534,14 +1538,22 @@ const stepList = rows => h('div', { class: 'steps' }, rows.map(([e, t, p, warn])
 
 /* ================= 학습 내용 ================= */
 const DEVICES = [
-  { n: '본체', e: '🗄️', d: '컴퓨터의 두뇌가 들어 있는 상자예요. 생각하고 계산하고, 파일을 보관해요.', d1: '컴퓨터의 머리가 들어 있는 상자예요.' },
-  { n: '모니터', e: '🖥️', d: '컴퓨터가 보여 주는 글과 그림을 화면에 나타내요. 컴퓨터의 얼굴이에요.', d1: '그림과 글이 보이는 화면이에요.' },
-  { n: '키보드', e: '⌨️', d: '글자와 숫자 단추를 눌러 컴퓨터에게 알려 줘요.', d1: '글자를 꾹꾹 누르는 판이에요.' },
-  { n: '마우스', e: '🖱️', d: '화면 속 마우스 포인터를 움직이고, 딸깍 눌러서 골라요.', d1: '마우스 포인터를 움직이고 딸깍 눌러요.' },
-  { n: '스피커', e: '🔊', d: '컴퓨터의 소리를 우리 귀에 들려줘요.', d1: '소리가 나와요.' },
-  { n: '프린터', e: '🖨️', d: '화면 속 글과 그림을 종이에 뽑아 줘요.', d1: '종이에 그림을 뽑아 줘요.' },
+  { n: '본체', e: '🗄️', img: 'case', d: '컴퓨터의 두뇌가 들어 있는 상자예요. 생각하고 계산하고, 파일을 보관해요.', d1: '컴퓨터의 머리가 들어 있는 상자예요.' },
+  { n: '모니터', e: '🖥️', img: 'monitor', d: '컴퓨터가 보여 주는 글과 그림을 화면에 나타내요. 컴퓨터의 얼굴이에요.', d1: '그림과 글이 보이는 화면이에요.' },
+  { n: '키보드', e: '⌨️', img: 'keyboard', d: '글자와 숫자 단추를 눌러 컴퓨터에게 알려 줘요.', d1: '글자를 꾹꾹 누르는 판이에요.' },
+  { n: '마우스', e: '🖱️', img: 'mouse', d: '화면 속 마우스 포인터를 움직이고, 딸깍 눌러서 골라요.', d1: '마우스 포인터를 움직이고 딸깍 눌러요.' },
+  { n: '스피커', e: '🔊', img: 'speaker', d: '컴퓨터의 소리를 우리 귀에 들려줘요.', d1: '소리가 나와요.' },
+  { n: '프린터', e: '🖨️', img: 'printer', d: '화면 속 글과 그림을 종이에 뽑아 줘요.', d1: '종이에 그림을 뽑아 줘요.' },
 ];
 const desc = d => lv() === 1 ? d.d1 : d.d;
+/* 하드웨어 카드 그림: images/2-hardware/ 의 그림을 써요. 그림 파일이 없으면(파일 하나만 열었을 때) 이모지로 보여 줘요. */
+const devPic = d => {
+  const em = h('div', { class: 'em' }, d.e);
+  if (!d.img) return em;
+  const img = h('img', { class: 'pic', src: `images/2-hardware/${d.img}.webp`, alt: d.n, draggable: 'false' });
+  img.onerror = () => img.replaceWith(em);
+  return img;
+};
 const TYPES = { txt: '글', png: '그림', mp3: '소리', mp4: '영상' };
 const TYPE_KEY = { 글: 'txt', 그림: 'png', 소리: 'mp3', 영상: 'mp4' };
 const TYPE_EXPLAIN = { txt: '.txt 는 글(text) 파일의 꼬리표예요.', png: '.png 는 그림(사진) 파일의 꼬리표예요.', mp3: '.mp3 는 소리(음악) 파일의 꼬리표예요.', mp4: '.mp4 는 영상(동영상) 파일의 꼬리표예요.' };
@@ -1551,7 +1563,7 @@ function pHwLearn(root) {
   const g = h('div', { class: 'grid' });
   DEVICES.forEach(d => {
     const card = h('button', { class: 'flip', onclick: () => { card.classList.toggle('open'); } },
-      h('div', { class: 'em' }, d.e), h('div', { class: 'nm' }, d.n), h('div', { class: 'q' }, '클릭해 보세요 👆'), h('div', { class: 'ds' }, desc(d)));
+      devPic(d), h('div', { class: 'nm' }, d.n), h('div', { class: 'q' }, '클릭해 보세요 👆'), h('div', { class: 'ds' }, desc(d)));
     g.append(card);
   });
   root.append(g);
@@ -3276,11 +3288,25 @@ function startChapter(n) {
   enterDesk();
   const ch = curCh(), ms = MISSIONS();
   modal(`${n}차시 · ${ch.t}`, [
-    h('p', { style: 'font-size:17px;margin:0 0 10px' }, n === 1 ? '여기는 연습용 컴퓨터예요. 마음껏 눌러 봐도 고장 나지 않아요.' : '오늘 할 미션이에요. 하나씩 해 봐요.'),
-    h('ol', { class: 'chlist' }, ms.map(m => h('li', {}, noEmo(m.t).replace(/\s*\(연습장 과제.*\)$/, '')))),
-    h('p', { style: 'font-size:15px;margin:10px 0 0;color:var(--sub)' }, '지금 할 미션은 오른쪽 위 스티커 메모와 작업 표시줄 왼쪽 노란 칸에 있어요. 미션을 다 하면 화면 테두리가 초록색으로 바뀌어요.'),
+    n === 1 ? h('p', { style: 'font-size:17px;margin:0 0 10px' }, '여기는 연습용 컴퓨터예요. 마음껏 눌러 봐도 고장 나지 않아요.') : null,
+    h('p', { style: 'font-size:17px;margin:0' }, `오늘은 미션이 ${ms.length}개 있어요. 오른쪽 위 메모나 왼쪽 아래 노란 칸에 있는 미션을 보고 한 단계씩 해 봐요.`),
   ], [{ t: '시작하기', cls: 'pri', f: () => { if (n === 1) setTimeout(() => openApp('mouse'), 150); } }]);
+  setTimeout(missionArrows, 80);
   saveNow();
+}
+// 차시 안내 창이 떠 있는 동안 스티커 메모(오른쪽 위)와 작업 표시줄 미션 칸(왼쪽 아래)을 화살표로 가리켜요.
+function missionArrows() {
+  const m = $('#modal'); if (m.hidden) return;
+  const svg = '<svg viewBox="0 0 96 56" width="96" height="56"><path d="M4 18h52V4l36 24-36 24V38H4z" fill="#FFD400" stroke="#3A2F00" stroke-width="3" stroke-linejoin="round"/></svg>';
+  const put = (el, side) => {
+    const r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
+    // side 'left': 대상 왼쪽에서 오른쪽을 가리켜요. side 'top': 대상 위에서 아래를 가리켜요.
+    const x = side === 'left' ? r.left - 108 : r.left + Math.min(r.width / 2, 70) - 48;
+    const y = side === 'left' ? r.top + Math.min(r.height / 2, 60) - 28 : r.top - 92;
+    m.append(h('div', { class: 'marrow', style: `left:${x}px;top:${y}px;--a:${side === 'left' ? 0 : 90}deg`, html: svg }));
+  };
+  put($('#note'), 'left');
+  put($('#tbnote'), 'top');
 }
 
 /* ================= 선생님 설정 ================= */
