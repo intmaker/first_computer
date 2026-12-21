@@ -398,6 +398,9 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .wbody.lesson{display:flex;flex-direction:column}.wbody.lesson>div:nth-child(2){flex:1 0 auto}
 /* 설명·실습 페이지 내용 전체(글자·그림·단추)를 조금 크게 */
 .wbody.lesson>.lroot{zoom:1.12}
+/* 창을 크게 해도 글과 그림이 양 끝으로 벌어지지 않게: 안내 줄과 내용을 가운데 알맞은 폭으로 모아요 */
+.wbody.lesson>.pkind{width:100%;max-width:1080px;margin-left:auto;margin-right:auto}
+.wbody.lesson>.lroot{width:100%;max-width:964px;margin-left:auto;margin-right:auto}
 .pathwrap{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));align-items:start}
 .pathwrap .round .show{font-size:22px;padding:16px 12px}
 .edbox{border:1px solid #C9CDD2;border-radius:6px;overflow:hidden;background:#fff;margin-bottom:10px}
@@ -678,6 +681,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.9', '2026-12-21', '모든 설명·실습 페이지: 창을 크게 해도 글과 그림이 양 끝으로 벌어지지 않게 가운데 알맞은 폭으로 모음'],
   ['6.8', '2026-12-21', '설명·실습 페이지 글자와 그림을 조금씩 크게(1.12배) · 브라우저 각 부분 그림의 4번 표시 글자색 고침'],
   ['6.7', '2026-12-21', '인터넷 배우기 첫 페이지: 화면을 크게 해도 설명 글과 그림이 멀어지지 않게 가운데로 모음'],
   ['6.6', '2026-12-21', '6차시 인터넷 배우기 첫 페이지: 수업 슬라이드 순서대로 인터넷 → 웹사이트 → 웹사이트 주소 → 브라우저를 그림과 함께 차례로 설명'],
