@@ -285,6 +285,9 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .lead{font-size:16px;color:var(--sub);margin:0 0 16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px}
 .tip{background:#F3F8FD;border:1px solid #CFE3F7;border-radius:6px;padding:12px 16px;margin-top:16px;font-size:15px}
+/* 설명 그림: images/ 폴더의 그림. 그림 파일이 없으면 자리째 숨겨요 */
+.fig{display:block;width:100%;max-width:820px;height:auto;margin:12px auto;border-radius:10px}
+.figt{font-size:18px;margin:18px 0 0}
 .tip b{color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -641,6 +644,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.3', '2026-12-21', '설명 그림 추가: 1차시 켜고 끄기(전원 켜기·끄는 순서) · 2차시 하드웨어에 입력·처리·출력 설명 페이지(우리 몸의 입력·출력)'],
   ['6.2', '2026-12-20', '저작권 표시 · 만든 사람 표시 보호'],
   ['6.1', '2026-12-20', '연습장 진행 막대가 과제 목록을 가리던 문제 고침 · 만든 사람/버전 표시'],
   ['6.0', '2026-12-20', '이어서 하기 · 선생님 비밀번호 · 바로 시작 링크 · 6차시 인터넷과 안전 · 자리 연습 · 켜고 끄기 · 도전 미션 · 퀴즈 문제은행'],
@@ -1533,6 +1537,7 @@ function lessonApp(w, pages) {
   };
   draw();
 }
+const fig = (src, alt) => { const img = h('img', { class: 'fig', src, alt, draggable: 'false' }); img.onerror = () => img.remove(); return img; };
 const stepList = rows => h('div', { class: 'steps' }, rows.map(([e, t, p, warn]) => h('div', { class: 'step' + (warn ? ' warn' : '') }, h('div', { class: 'em' }, typeof e === 'number' ? h('span', { class: 'num' }, e) : icon(e)), h('div', {}, h('h3', {}, t), h('p', {}, p)))));
 
 
@@ -1568,6 +1573,16 @@ function pHwLearn(root) {
   });
   root.append(g);
   if (lv() > 1) root.append(h('div', { class: 'tip', html: '<b>알쏭달쏭 팁</b> 키보드·마우스는 <b>우리가 컴퓨터에게 알려 주는</b> 장치(입력 장치), 모니터·스피커·프린터는 <b>컴퓨터가 우리에게 알려 주는</b> 장치(출력 장치)예요.' }));
+}
+/* 입력·처리·출력: 수업 슬라이드(컴퓨터기초 1-2차시)의 그림으로 만든 설명 그림 */
+function pIoLearn(root) {
+  head(root, '입력 · 처리 · 출력 🔄', T('컴퓨터는 알려 주면, 생각하고, 보여 줘요.', '컴퓨터 장치는 하는 일에 따라 입력 장치, 처리 장치, 출력 장치로 나눠요.'));
+  root.append(fig('images/2-hardware/io.webp', '입력장치(키보드, 마우스, 마이크) → 처리장치(본체) → 출력장치(모니터, 프린터, 스피커)'),
+    h('div', { class: 'tip', html: T('<b>기억해요</b> 키보드·마우스로 <b>알려 주면</b>(입력), 본체가 <b>생각하고</b>(처리), 모니터·스피커로 <b>보여 줘요</b>(출력)!',
+      '<b>한 줄 정리</b> <b>입력 장치</b>는 글자·소리·그림을 컴퓨터 안으로 넣고, <b>처리 장치</b>(본체)는 계산하고 기억하고, <b>출력 장치</b>는 결과를 글자·그림·소리로 보여 줘요.') }),
+    h('h3', { class: 'figt' }, '우리 몸에도 입력 장치와 출력 장치가 있어요!'),
+    fig('images/2-hardware/body.webp', '우리 몸의 입력장치(눈, 귀, 코, 혀, 손)와 출력장치(입, 몸, 얼굴 표정)'),
+    h('div', { class: 'tip', html: '<b>생각해 봐요</b> 눈으로 보고 귀로 듣는 건 <b>입력</b>, 말하고 움직이는 건 <b>출력</b>! 그럼 생각하는 <b>뇌</b>는 무엇일까요? 바로 <b>처리 장치</b>예요.' }));
 }
 function pHwPractice(root) {
   head(root, '실습: 어떤 장치일까? 🔍', '설명을 읽고 알맞은 장치를 클릭해요.');
@@ -2060,7 +2075,7 @@ APPS.video = { name: '영상 보기', icon: 'video', size: [560, 460], open(w, f
 } };
 
 /* ---- 학습 앱 ---- */
-APPS.hw = { name: '하드웨어', icon: 'hw', single: true, size: [880, 620], open(w) { lessonApp(w, [pHwLearn, pHwPractice]); } };
+APPS.hw = { name: '하드웨어', icon: 'hw', single: true, size: [880, 620], open(w) { lessonApp(w, [pHwLearn, pIoLearn, pHwPractice]); } };
 APPS.sw = { name: '소프트웨어', icon: 'sw', single: true, size: [880, 620], open(w) { lessonApp(w, lv() > 1 ? [pSwLearn, pOsLearn, pSwSort, pOsPractice] : [pSwLearn, pSwSort]); } };
 /* 3차시는 파일 다루기만: 편집·캡처는 5차시 '편집 연습'으로 옮겼어요 */
 APPS.file = { name: '파일 배우기', icon: 'fileapp', single: true, size: [880, 640], open(w) { lessonApp(w, [pFileLearn, pExtPractice, pNameExt, pWhichApp, ...(lv() > 1 ? [pNameRule] : []), pSaveLearn, pCmdLearn, pFilePractice]); } };
@@ -2706,6 +2721,7 @@ APPS.shortcut = { name: '단축키 연습', icon: 'shortcut', single: true, size
 /* ================= 켜고 끄기(1차시) ================= */
 function pPowerLearn(root) {
   head(root, '컴퓨터 켜고 끄기', T('컴퓨터도 바르게 켜고 바르게 꺼야 아프지 않아요.', '컴퓨터를 바르게 켜고 끄면 작품도 지키고 컴퓨터도 오래 써요.'));
+  root.append(fig('images/1-power/power-on.webp', '본체의 전원 버튼을 한 번 꾹 눌러 컴퓨터를 켜요'));
   root.append(stepList([
     ['power', '켜기', '본체의 전원 단추(⏻)를 한 번 꾹 눌러요. 모니터도 켜져 있는지 봐요.'],
     ['explorer', '기다리기', '바탕화면이 다 나올 때까지 기다려요. 단추를 여러 번 누르지 않아요.'],
@@ -2714,6 +2730,7 @@ function pPowerLearn(root) {
     ...(lv() > 1 ? [['desktop', '다시 시작과 절전', '컴퓨터가 멈추거나 이상할 때는 선생님께 알리고 [다시 시작]. 잠깐 쉴 때는 [절전]을 써요.']] : []),
     ['trash', '이러면 안 돼요', '전원 단추를 길게 꾹 누르거나 전기 코드를 뽑아서 끄면, 작품이 사라지고 컴퓨터가 고장 날 수 있어요.', true],
   ]));
+  root.append(h('h3', { class: 'figt' }, '바르게 끄는 순서'), fig('images/1-power/power-off.webp', '시작 버튼 → 전원 → 시스템 종료 순서로 눌러 컴퓨터를 꺼요'));
 }
 function pPowerPractice(root) {
   head(root, '실습: 컴퓨터 바르게 끄기', '작은 컴퓨터 화면에서 직접 꺼 봐요. 위의 안내를 따라 해요.');
