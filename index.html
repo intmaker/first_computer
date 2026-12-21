@@ -353,6 +353,12 @@ body.bonusdone #tbnote{background:#B07C00;border-color:#8A6100}
 .finish .em{display:none}
 .finish::before{content:"";display:block;width:56px;height:56px;margin:0 auto 10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Ccircle cx='28' cy='28' r='27' fill='%230F7B0F'/%3E%3Cpath d='M16 29l8 8 16-17' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .finish h2{font-size:22px;margin-bottom:6px}
+/* 끝 화면의 [닫기] 단추를 가리키는 큰 화살표 */
+.closehint{position:relative;display:inline-block}
+.closehint .arw{position:absolute;left:50%;bottom:calc(100% + 4px);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:arwb .7s ease-in-out infinite alternate;white-space:nowrap}
+.closehint .arw b{font-size:17px;color:#B54708;background:#FFF4E5;border:1px solid #F5C58A;border-radius:6px;padding:2px 8px}
+.btn.big{font-size:20px;padding:12px 30px}
+@keyframes arwb{from{transform:translate(-50%,-8px)}to{transform:translate(-50%,4px)}}
 .zones{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:12px}
 .zone{border:2px dashed #BFBFBF;border-radius:8px;padding:10px;min-height:120px;transition:background .15s}
 .zone h3{font-size:17px;text-align:center}.zone .zs{font-size:13px;color:var(--sub);text-align:center;margin-bottom:6px}
@@ -681,6 +687,7 @@ const _q = [92, 126, 122, 55];
    고칠 때마다 맨 위에 한 줄씩 더해요. 맨 위 줄이 지금 버전이에요.
    버전 번호: 큰 변화(차시·앱 추가)는 앞 숫자, 작은 고침은 뒤 숫자를 올려요. 예) 6.0 → 6.1 → 7.0 */
 const VERSIONS = [
+  ['6.10', '2026-12-21', '마우스 연습 끝 화면: 큰 화살표가 움직이며 [닫기] 단추를 가리키고, 닫기 단추를 크게'],
   ['6.9', '2026-12-21', '모든 설명·실습 페이지: 창을 크게 해도 글과 그림이 양 끝으로 벌어지지 않게 가운데 알맞은 폭으로 모음'],
   ['6.8', '2026-12-21', '설명·실습 페이지 글자와 그림을 조금씩 크게(1.12배) · 브라우저 각 부분 그림의 4번 표시 글자색 고침'],
   ['6.7', '2026-12-21', '인터넷 배우기 첫 페이지: 화면을 크게 해도 설명 글과 그림이 멀어지지 않게 가운데로 모음'],
@@ -2138,7 +2145,11 @@ APPS.mouse = { name: '마우스 연습', icon: 'mouse', single: true, size: [800
     if (i >= stages.length) {
       emit('mouse_done');
       w.body.append(h('div', { class: 'finish card pop' }, h('div', { class: 'em' }, '🏆'), h('h2', {}, '마우스 연습 끝!'), h('p', { class: 'lead' }, '클릭, 더블클릭, 우클릭, 드래그를 모두 해냈어요.'),
-        h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn', onclick: () => { i = 0; run(); } }, '🔁 다시 하기'), h('button', { class: 'btn pri', onclick: () => closeWin(w) }, '✕ 닫기'))));
+        h('div', { class: 'row', style: 'justify-content:center;align-items:flex-end;margin-top:136px' }, h('button', { class: 'btn', onclick: () => { i = 0; run(); } }, '🔁 다시 하기'),
+          /* 닫기 단추를 못 찾는 학생을 위해: 큰 화살표가 위아래로 움직이며 가리켜요 */
+          h('span', { class: 'closehint' },
+            h('span', { class: 'arw', html: '<b>여기를 클릭해서 닫아요</b><svg viewBox="0 0 60 64" width="88" height="94"><path d="M20 2h20v30h16L30 62 4 32h16z" fill="#E8590C" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>' }),
+            h('button', { class: 'btn pri big', onclick: () => closeWin(w) }, '✕ 닫기')))));
       return;
     }
     const [nm, title, how] = stages[i].info;
