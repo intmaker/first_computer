@@ -3424,6 +3424,13 @@ setInterval(guard, 4000);
 const WP = wallpaper();
 $('#desk').style.backgroundImage = $('#boot').style.backgroundImage = `url("${WP}")`;
 if (!fromLink()) showBoot();
+// 처음 클릭·터치·키 입력 때 자동으로 전체 화면(F11처럼)으로 바꿔요. 브라우저는 사용자 입력 없이 전체 화면을 허용하지 않아요.
+const autoFull = () => {
+  ['pointerdown', 'keydown'].forEach(t => removeEventListener(t, autoFull, true));
+  const d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {});
+};
+['pointerdown', 'keydown'].forEach(t => addEventListener(t, autoFull, true));
 }
 </script>
 </body>
